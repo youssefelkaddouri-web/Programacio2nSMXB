@@ -1,0 +1,375 @@
+<!doctype html>
+<title>PIRATES DEL MAR NEGRE</title>
+<link rel="stylesheet" href="Lyrica.css">
+
+<div id="game-wrapper">
+
+  <div id="stage">
+    <h1>PIRATES DEL MAR NEGRE</h1>
+    <img src="" width="300" height="267">
+    <p id="output"></p>
+    <p id="inventoryOutput">Motxilla: Buida</p>
+    <p id="moneyOutput">Monedes: 0</p>
+    <input id="input" type="text" placeholder="Introduïu l'acció...">
+    <button>Enter</button>
+  </div>
+
+  <div id="minimap-container">
+    <h3>MAPA</h3>
+    <div id="minimap"></div>
+  </div>
+
+</div>
+
+<script>
+  // ─────────────────────────────────────────────────────────
+  // MAPA I LLOCS
+  // 'map' és una llista (array) on cada número del 0 al 24 és una casella del joc.
+  // El mapa s'imagina com una graella de 5 columnes per 5 files.
+  // ─────────────────────────────────────────────────────────
+  var map = [];
+  map[0] = "Castell del Governador";
+  map[1] = "Taverna del Doblò d'Or";
+  map[2] = "Moll del Nord";
+  map[3] = "Magatzem de Contrabando";
+  map[4] = "Coves dels Nàufrags";
+  map[5] = "Plaça del Mercat";
+  map[6] = "El Club de la Serp";
+  map[7] = "Vella Capella Marina";
+  map[8] = "Posada dels Germans Negreira";
+  map[9] = "Cambra del Tresor Robat";
+  map[10] = "Callejón dels Informadors";
+  map[11] = "Cantonada d'en Pep Ganxo";
+  map[12] = "Taberna Calavera";
+  map[13] = "Notari Fals del Port";
+  map[14] = "Carrer del Botí";
+  map[15] = "Via dels Morts";
+  map[16] = "Cruïlla dels Clans";
+  map[17] = "Mercat Negre del Port";
+  map[18] = "Foneria de Canons";
+  map[19] = "Celler de Ron";
+  map[20] = "Posada dels Rosso";
+  map[21] = "Cementiri dels Pirates";
+  map[22] = "Moll del Sud";
+  map[23] = "Pont de la Badia";
+  map[24] = "Illa del Gran Capità";
+
+  // ─────────────────────────────────────────────────────────
+  // IMATGES
+  // Cada casella del mapa anterior té una imatge assignada. 
+  // L'índex (0-24) ha de coincidir amb el de la llista 'map'.
+  // ─────────────────────────────────────────────────────────
+  var images = [];
+  images[0] = "castell_governador.png";
+  images[1] = "taverna_doblo.png";
+  images[2] = "moll_nord.png";
+  images[3] = "magatzem_contrabando.png";
+  images[4] = "coves_naufrags.png";
+  images[5] = "placa_mercat.png";
+  images[6] = "club_serp.png";
+  images[7] = "capella_marina.png";
+  images[8] = "posada_negreira.png";
+  images[9] = "cambra_tresor.png";
+  images[10] = "callejo_informadors.png";
+  images[11] = "cantonada_ganxo.png";
+  images[12] = "inici.png";
+  images[13] = "notari_fals.png";
+  images[14] = "carrer_boti.png";
+  images[15] = "via_morts.png";
+  images[16] = "cruilla_clans.png";
+  images[17] = "mercat_negre.png";
+  images[18] = "foneria_canons.png";
+  images[19] = "celler_ron.png";
+  images[20] = "posada_rosso.png";
+  images[21] = "cementiri_pirates.png";
+  images[22] = "moll_sud.png";
+  images[23] = "pont_badia.png";
+  images[24] = "illa_gran_capita.png";
+
+  // ─────────────────────────────────────────────────────────
+  // VARIABLES PRINCIPALS DEL JOC
+  // ─────────────────────────────────────────────────────────
+  var items = [];           // Llista d'objectes que estan tirats al terra
+  var itemLocations = [];   // Número de la casella on es troba cada objecte de dalt
+  var backpack = [];        // Què porta el jugador a sobre ara mateix
+  var itemsIknow = ["monedes", "paquet", "pistola", "mapa_tresor", "rom"]; // Objectes que el joc "entén"
+  // S'han eliminat 'tenda' i 'llegir' com vas demanar
+  var actionsIKnow = ["north", "east", "south", "west", "take", "use", "drop", "ajuda", "parla", "comprar", "tirar", "atracar", "treballar"];
+
+  var playerMoney = 30;     // Diners inicials
+  var mapLocation = 12;     // Casella inicial (Taberna Calavera)
+  var playersInput = "";    // Aquí es guarda el text que escriu el jugador
+  var gameMessage = "";     // El missatge que respon el joc en cada torn
+  var action = "";          // L'acció que el joc ha trobat dins del text de l'usuari
+  var item = "";            // L'objecte que el joc ha trobat dins del text de l'usuari
+
+  // Variables de lògica
+  var parlaFeta = false;        // Serveix per saber si t'han avisat a la taverna Negreira (si caus mort o no)
+  var potTreballar = false;     // Controla si has parlat amb el capatàs per treballar
+  var haTreballat = false;      // Controla que només puguis treballar UNA vegada
+  var missioAtracament = false; // Controla si els Negreira t'han donat permís per atracar els Rosso
+
+  // ─────────────────────────────────────────────────────────
+  // ELEMENTS HTML
+  // Agafem els elements de la pàgina per poder modificar-los amb el codi (canviar text, imatge, etc.)
+  // ─────────────────────────────────────────────────────────
+  var output = document.querySelector("#output");
+  var input = document.querySelector("#input");
+  var button = document.querySelector("button");
+  var image = document.querySelector("img");
+  var inventoryOutput = document.querySelector("#inventoryOutput");
+  var moneyOutput = document.querySelector("#moneyOutput");
+  var minimapDiv = document.querySelector("#minimap");
+
+  // ─────────────────────────────────────────────────────────
+  // EVENTS (CLICS I TECLAT)
+  // Això fa que el joc reaccioni quan cliques el botó o prems la tecla "Enter"
+  // ─────────────────────────────────────────────────────────
+  button.style.cursor = "pointer";
+  button.addEventListener("click", clickHandler, false);
+
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      playGame(); // Crida la funció principal
+      // Efecte visual: el botó fa pampallugues quan prems Enter
+      button.style.backgroundColor = "lightgrey";
+      setTimeout(function () { button.style.backgroundColor = ""; }, 100);
+    }
+  }, false);
+
+  // Dibuixem el joc per primera vegada just en obrir la pàgina
+  render();
+
+  // ─────────────────────────────────────────────────────────
+  // FUNCIONS DE LÒGICA DEL JOC
+  // ─────────────────────────────────────────────────────────
+
+  // Genera un número aleatori de l'1 al 1000 (s'usa per a les apostes)
+  function NumAlet() {
+    return Math.floor(Math.random() * 1000) + 1;
+  }
+
+  // Permet apostar monedes si estàs a la Taverna del Doblò d'Or
+  function casino() {
+    if (playerMoney <= 0) return gameMessage = "No tens monedes per apostar. Prova d'anar a buscar feina al Moll del Nord!";
+    if (mapLocation === 1) { // Casella 1: Taverna del Doblò
+      if (NumAlet() >= 700) { gameMessage = "Has guanyat! +50 monedes!"; playerMoney += 50; }
+      else { gameMessage = "Has perdut! -20 monedes."; playerMoney -= 20; }
+    } else gameMessage = "Aquí no es pot apostar. Vés a la Taverna del Doblò d'Or.";
+  }
+
+  // Interacció amb els personatges (NPCs) de la casella actual
+  function parla() {
+    // Si abans has parlat sense pistola i ara hi tornes, mors i el joc es bloqueja.
+    if (parlaFeta) {
+      gameMessage = "T'han dit que no tornessis amb les mans buides... Un ganxo surt de les ombres. HAS MORT.";
+      input.disabled = true; button.disabled = true; return;
+    }
+
+    if (mapLocation === 12) { // Inici: et donen el mapa si no el tens
+      if (!items.includes("mapa_tresor") && !backpack.includes("mapa_tresor")) {
+        items.push("mapa_tresor"); itemLocations.push(12); // Posa el mapa al terra
+      }
+      gameMessage = "—Benvingut a la tripulació, pirata. Agafa aquest mapa del tresor. No l'ensenyes a ningú. Ves a la 'Cambra del Tresor Robat', ells sabran què fer.";
+    }
+    else if (mapLocation === 8) { // Posada Negreira: missió si portes arma
+      if (backpack.includes("pistola")) {
+        gameMessage = "—Escolta, pirata, els Rosso es neguen a pagar el peatge. Tens el nostre permís per actuar. Ves a la 'Posada dels Rosso' i escriu 'atracar'. Quan tinguis el botí, porta'l al 'Moll del Nord'.";
+        missioAtracament = true; // Ara ja pots atracar amb èxit!
+      } else {
+        gameMessage = "—Què fas aquí amb les mans buides? Compra una pistola al mercat negre o t'en penediràs.";
+        parlaFeta = true; // Activem avís de mort
+      }
+    }
+    else if (mapLocation === 2) { // Moll del Nord: Demanar feina
+      if (haTreballat) {
+        gameMessage = "—El capatàs et mira malament: 'Ja no hi ha més feina per avui, pirata. Deixa'ns treballar.'";
+      } else {
+        gameMessage = "—El capatàs crida: 'Necessitem braços forts! Escriu treballar per carregar el vaixell. Et donaré 20 monedes.'";
+        potTreballar = true;
+      }
+    }
+    else gameMessage = "No hi ha ningú amb qui valgui la pena parlar aquí.";
+  }
+
+  // Mostra una llista de tot el que pots escriure (actualitzat)
+  function ajuda() {
+    gameMessage = "Ordres: north · east · south · west · take · use · drop · parla · comprar · tirar · atracar · treballar";
+  }
+
+  // Objectes i preus que hi ha a la venda al Mercat Negre
+  var shopItems = { "pistola": 40, "rom": 10 };
+
+  // Et permet comprar l'objecte que vulguis si ets al Mercat i tens monedes
+  function buyItem(item) {
+    if (mapLocation !== 17) return gameMessage = "No pots comprar aquí.";
+    if (!item || shopItems[item] === undefined) return gameMessage = "Això no es ven aquí.";
+    if (backpack.includes(item)) return gameMessage = "Ja tens aquest objecte a la motxilla.";
+
+    var price = shopItems[item];
+    // Comprovem si els teus diners són iguals o superiors al preu
+    if (playerMoney >= price) {
+      playerMoney -= price;
+      backpack.push(item); // Ho posem a la teva motxilla
+      gameMessage = "Tracte fet. Has comprat: " + item + ".";
+    }
+    else gameMessage = "No tens prou monedes.";
+  }
+
+  // NOVA FUNCIÓ: Treballar per guanyar diners (amb requisits)
+  function ferFeina() {
+    if (mapLocation === 2) { // Només es pot treballar al Moll del Nord
+      if (haTreballat) {
+        gameMessage = "El capatàs ja no et vol donar més feina. A més, tens l'esquena destrossada de tant esforç, no podries carregar ni una ploma.";
+      } else if (potTreballar) {
+        gameMessage = "T'has passat hores carregant pesats barrils de rom i pólvora al vaixell. Acabes rebentat, però guanyes +20 monedes!";
+        playerMoney += 20;
+        haTreballat = true; // Marquem que ja ha treballat perquè no ho pugui repetir
+      } else {
+        gameMessage = "No pots posar-te a carregar barrils sense permís. Escriu 'parla' per parlar amb el capatàs dels molls abans de fer res.";
+      }
+    } else {
+      gameMessage = "Aquí no ofereixen feina per a un pirata. Prova d'anar al Moll del Nord si busques guanyar-te la vida honradament.";
+    }
+  }
+
+  // NOVA FUNCIÓ: Atracar explícitament (ARA AMB LA CONDICIÓ DELS NEGREIRA)
+  function intentarAtracar() {
+    if (mapLocation === 20) { // Posada dels Rosso
+      if (backpack.includes("pistola")) {
+        if (missioAtracament) {
+          gameMessage = "Com que vas de part dels Negreira i vas armat, amenaces els hostes de la Posada dels Rosso. Fugen aterrats i et quedes el botí! +80 monedes.";
+          playerMoney += 80;
+        } else {
+          // Portes arma, però no has parlat amb els Negreira
+          gameMessage = "Has intentat atracar els Rosso pel teu compte i sense permís... Els guardaespatlles et redueixen ràpidament i et prenen l'arma! HAS PERDUT LA PISTOLA.";
+          var gunIndex = backpack.indexOf("pistola");
+          backpack.splice(gunIndex, 1); // T'esborra la pistola de l'inventari
+        }
+      } else {
+        // Si no portes la pistola, s'acaba el joc.
+        gameMessage = "Has intentat atracar els Rosso a pèl, només cridant... Els guàrdies treuen els sabres i et tallen el cap. HAS MORT.";
+        input.disabled = true;
+        button.disabled = true;
+      }
+    } else {
+      gameMessage = "Aquí no hi ha res digne de ser atracat. No cridis l'atenció de les autoritats en va.";
+    }
+  }
+
+  // Aquesta funció s'activa quan fas clic al botó
+  function clickHandler() { playGame(); }
+
+  // ─────────────────────────────────────────────────────────
+  // EL CERVELL PRINCIPAL DEL JOC
+  // Llegeix què has posat, dedueix què vols fer, i mou el jugador o crida a l'acció
+  // ─────────────────────────────────────────────────────────
+  function playGame() {
+    playersInput = input.value.toLowerCase(); // Agafem el teu text en minúscules
+    input.value = "";                         // Netegem la barra on has escrit
+    gameMessage = action = item = "";         // Reiniciem variables temporals
+
+    // 1. Busquem si dins del teu text hi ha alguna paraula d'acció coneguda (ex: 'north')
+    for (var i = 0; i < actionsIKnow.length; i++) if (playersInput.includes(actionsIKnow[i])) { action = actionsIKnow[i]; break; }
+
+    // 2. Busquem si dins del teu text hi ha algun nom d'objecte conegut (ex: 'pistola')
+    for (var i = 0; i < itemsIknow.length; i++) if (playersInput.includes(itemsIknow[i])) { item = itemsIknow[i]; break; }
+
+    // 3. Executem l'acció detectada
+    switch (action) {
+      // Moviment
+      case "north": if (mapLocation >= 5) mapLocation -= 5; else gameMessage = "El mar et talla el pas."; break;
+      case "east": if (mapLocation % 5 != 4) mapLocation += 1; else gameMessage = "No pots anar més lluny."; break;
+      case "west": if (mapLocation % 5 != 0) mapLocation -= 1; else gameMessage = "No pots anar més lluny."; break;
+      case "south": if (mapLocation <= 19) mapLocation += 5; else gameMessage = "No pots anar més lluny."; break;
+
+      // Accions
+      case "take": takeItem(); break;
+      case "drop": dropItem(); break;
+      case "use": useItem(); break;
+      case "ajuda": ajuda(); break;
+      case "parla": parla(); break;
+      case "comprar": buyItem(item); break;
+      case "tirar": casino(); break;
+
+      // Noves accions
+      case "atracar": intentarAtracar(); break;
+      case "treballar": ferFeina(); break;
+
+      default: gameMessage = "No reconec l'acció. Escriu 'ajuda' per veure les ordres.";
+    }
+
+    // 4. Un cop ha passat tot l'anterior, actualitza la pantalla
+    render();
+  }
+
+  // Permet agafar un objecte si està tirat just on ets tu
+  function takeItem() {
+    var itemIndex = items.indexOf(item);
+    if (itemIndex !== -1 && itemLocations[itemIndex] === mapLocation) {
+      backpack.push(item);
+      items.splice(itemIndex, 1);
+      itemLocations.splice(itemIndex, 1);
+    } else gameMessage = "No pots fer això.";
+  }
+
+  // Tira a terra (casella actual) un objecte de la teva motxilla
+  function dropItem() {
+    var backpackIndex = backpack.indexOf(item);
+    if (backpack.length !== 0 && backpackIndex !== -1) {
+      items.push(backpack[backpackIndex]);
+      itemLocations.push(mapLocation);
+      backpack.splice(backpackIndex, 1);
+    } else gameMessage = "No pots fer això.";
+  }
+
+  // Activa els efectes d'un objecte concret
+  function useItem() {
+    var backpackIndex = backpack.indexOf(item);
+    if (backpackIndex === -1) return gameMessage = "No portes això a la motxilla.";
+
+    switch (item) {
+      case "mapa_tresor":
+        if (mapLocation === 24) { gameMessage = "Sota una pedra trobes UN COFRE ENORME D'OR! HAS GUANYAT, pirata!"; input.disabled = button.disabled = true; }
+        else gameMessage = "Desdoblegues el mapa. La X és a l'Illa del Gran Capità (casella 24)."; break;
+      case "pistola":
+        if (mapLocation === 20) {
+          intentarAtracar();
+        }
+        else gameMessage = "Apuntes la pistola a l'aire. Res no passa."; break;
+      case "rom":
+        gameMessage = "Beus un glop de ron. Et sents millor. +10 monedes de moral."; playerMoney += 10; backpack.splice(backpackIndex, 1); break;
+      default: gameMessage = "No saps com usar " + item + " aquí.";
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────
+  // DIBUIX DEL MINIMAPA
+  // ─────────────────────────────────────────────────────────
+  function actualizarMinimapa() {
+    minimapDiv.innerHTML = "";
+    for (var i = 0; i < 25; i++) {
+      var cell = document.createElement("div"); cell.className = "map-cell";
+      if (i === mapLocation) { cell.innerHTML = "🏴‍☠️"; cell.classList.add("current-cell"); }
+      minimapDiv.appendChild(cell);
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────
+  // ACTUALITZADOR DE PANTALLA (RENDER)
+  // ─────────────────────────────────────────────────────────
+  function render() {
+    output.innerHTML = map[mapLocation];
+    image.src = "../images/imagenes/" + images[mapLocation];
+
+    for (var i = 0; i < itemLocations.length; i++) {
+      if (mapLocation === itemLocations[i]) output.innerHTML += "<br>Veus aquí: <strong>" + items[i] + "</strong>.";
+    }
+
+    output.innerHTML += "<br><em>" + gameMessage + "</em>";
+    inventoryOutput.innerHTML = "Motxilla: " + (backpack.length === 0 ? "Buida" : backpack.join(", "));
+    moneyOutput.innerHTML = "Monedes: " + playerMoney;
+
+    actualizarMinimapa();
+  }
+</script>

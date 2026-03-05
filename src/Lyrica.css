@@ -1,0 +1,365 @@
+/* ============================================================
+   PIRATES DEL MAR NEGRE — Lyrica.css
+   Ambient: vaixell pirata, fusta de caoba, pergamí i mar de nit
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Pirata+One&family=IM+Fell+English:ital@0;1&display=swap');
+
+/* ── Variables ─────────────────────────────────────────── */
+:root {
+  --fusta-fosca:   #2a1608; /* Fusta fosca però càlida */
+  --fusta-mitja:   #462a14; /* To caoba */
+  --fusta-clara:   #6b4220; /* Fusta il·luminada */
+  --or:            #d4a340;
+  --or-brillant:   #ffd700;
+  --or-apagat:     #8f6a2a;
+  --text-principal:#f4e6c2; /* Color pergamí clar */
+  --text-apagat:   #b8996b;
+  --text-missatge: #ffeec8;
+  --mar-fosc:      #081c2e; /* Blau marí profund, no negre */
+  --vora:          #734a22;
+  --vora-brillant: #a67332;
+  --vermell:       #9e2a1b;
+}
+
+/* ── Reset i body ──────────────────────────────────────── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--mar-fosc);
+  background-image:
+    /* ones animades subtils */
+    radial-gradient(ellipse at 20% 80%, rgba(15, 45, 80, 0.8) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(30, 15, 10, 0.9) 0%, transparent 50%),
+    /* textura de fusta */
+    repeating-linear-gradient(
+      92deg,
+      transparent 0px,
+      transparent 18px,
+      rgba(0,0,0,0.06) 18px,
+      rgba(0,0,0,0.06) 20px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 60px,
+      rgba(200,150,42,0.04) 60px,
+      rgba(200,150,42,0.04) 62px
+    );
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'IM Fell English', serif;
+  color: var(--text-principal);
+  overflow-x: hidden;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='3' fill='%23d4a340'/%3E%3C/svg%3E") 10 10, crosshair;
+}
+
+/* Ones de mar animades al fons */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 100%, rgba(10, 35, 65, 0.6) 0%, transparent 60%);
+  pointer-events: none;
+  animation: marejol 8s ease-in-out infinite alternate;
+  z-index: 0;
+}
+
+@keyframes marejol {
+  from { opacity: 0.4; transform: scaleY(1); }
+  to   { opacity: 0.7; transform: scaleY(1.02); }
+}
+
+/* ── Estructura Principal (Joc + Mapa) ─────────────────── */
+#game-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 40px;
+  margin-top: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── Stage — el quadern del capità ────────────────────── */
+#stage {
+  width: 480px;
+  max-width: 96vw;
+  background:
+    linear-gradient(170deg, #382010 0%, #261408 40%, #170b03 100%);
+  border: 2px solid var(--vora);
+  border-radius: 4px;
+  padding: 28px 30px 24px;
+  box-shadow:
+    0 0 0 1px #0a0602,
+    0 0 0 6px #1a0e05,
+    0 0 0 8px var(--vora),
+    0 0 0 10px #0a0602,
+    0 25px 60px rgba(0,0,0,0.8),
+    inset 0 1px 0 rgba(255,255,255,0.1),
+    inset 0 -1px 0 rgba(0,0,0,0.5);
+  animation: apareix 0.8s ease-out both;
+}
+
+@keyframes apareix {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Claus decoratives als cantons */
+#stage::before,
+#stage::after {
+  content: '✦';
+  position: absolute;
+  font-size: 22px;
+  color: var(--or);
+  opacity: 0.8;
+  text-shadow: 0 0 12px rgba(212,163,64,0.6);
+}
+#stage::before { top: 10px; left: 14px; }
+#stage::after  { top: 10px; right: 14px; }
+
+/* ── Títol h1 ──────────────────────────────────────────── */
+h1 {
+  font-family: 'Pirata One', cursive;
+  font-size: 2.2rem;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--or-brillant);
+  text-shadow:
+    0 0 15px rgba(212,163,64,0.5),
+    2px 2px 4px rgba(0,0,0,0.8);
+  position: relative;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+}
+
+h1::after {
+  content: '';
+  display: block;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--or-apagat) 20%,
+    var(--or) 50%,
+    var(--or-apagat) 80%,
+    transparent 100%
+  );
+  margin-top: 12px;
+  border-radius: 2px;
+  box-shadow: 0 0 8px rgba(212,163,64,0.4);
+}
+
+/* ── Imatge ────────────────────────────────────────────── */
+img {
+  display: block;
+  margin: 0 auto 16px;
+  border: 2px solid var(--vora-brillant);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.6),
+    0 6px 20px rgba(0,0,0,0.6);
+  background-color: var(--fusta-fosca);
+  transition: box-shadow 0.4s ease;
+}
+
+img:hover {
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,0.6),
+    0 8px 25px rgba(0,0,0,0.7),
+    0 0 15px rgba(212,163,64,0.2);
+}
+
+/* ── Output — el pergamí ───────────────────────────────── */
+#output {
+  background: linear-gradient(180deg, rgba(30,15,5,0.4) 0%, rgba(20,10,0,0.3) 100%);
+  border: 1px solid var(--vora);
+  border-left: 3px solid var(--or-apagat);
+  border-radius: 3px;
+  padding: 14px 16px;
+  min-height: 70px;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--text-principal);
+  margin-bottom: 10px;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,0.4);
+}
+
+#output strong {
+  color: var(--or-brillant);
+  font-weight: normal;
+  text-shadow: 0 0 8px rgba(255,215,0,0.3);
+}
+
+#output em {
+  display: block;
+  margin-top: 8px;
+  color: var(--text-missatge);
+  font-style: italic;
+  font-size: 0.98rem;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(115,74,34,0.6);
+}
+
+/* ── Inventari i Diners ─────────────────────────────────── */
+#inventoryOutput,
+#moneyOutput {
+  font-size: 0.95rem;
+  color: var(--text-apagat);
+  padding: 6px 4px;
+  letter-spacing: 0.02em;
+  border-bottom: 1px dotted rgba(115,74,34,0.5);
+  margin-bottom: 4px;
+  transition: color 0.3s;
+}
+
+#inventoryOutput::before { content: '🎒  '; }
+#moneyOutput::before     { content: '💰  '; }
+
+#inventoryOutput:not(:empty):hover,
+#moneyOutput:not(:empty):hover {
+  color: var(--text-principal);
+}
+
+/* ── Input ─────────────────────────────────────────────── */
+input[type="text"] {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  background: rgba(15, 5, 0, 0.5);
+  border: 1px solid var(--fusta-mitja);
+  border-bottom: 2px solid var(--or-apagat);
+  border-radius: 3px;
+  color: var(--or-brillant);
+  font-family: 'IM Fell English', serif;
+  font-size: 1.1rem;
+  padding: 12px 14px;
+  outline: none;
+  letter-spacing: 0.03em;
+  caret-color: var(--or);
+  transition: all 0.25s;
+}
+
+input[type="text"]::placeholder {
+  color: rgba(184, 153, 107, 0.5);
+  font-style: italic;
+}
+
+input[type="text"]:focus {
+  background: rgba(20, 10, 0, 0.7);
+  border-color: var(--vora-brillant);
+  border-bottom-color: var(--or);
+  box-shadow:
+    0 0 0 2px rgba(212,163,64,0.15),
+    inset 0 2px 6px rgba(0,0,0,0.4);
+}
+
+/* ── Botó ──────────────────────────────────────────────── */
+button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  background: linear-gradient(180deg, var(--fusta-clara) 0%, var(--fusta-mitja) 50%, var(--fusta-fosca) 100%);
+  border: 1px solid var(--vora-brillant);
+  border-bottom: 2px solid #1a0b04;
+  border-radius: 4px;
+  color: var(--or-brillant);
+  font-family: 'Pirata One', cursive;
+  font-size: 1.15rem;
+  letter-spacing: 0.15em;
+  padding: 12px 20px;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  transition: all 0.2s ease;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+}
+
+button:hover {
+  background: linear-gradient(180deg, #825229 0%, var(--fusta-clara) 50%, var(--fusta-mitja) 100%);
+  border-color: var(--or-apagat);
+  box-shadow:
+    0 4px 12px rgba(0,0,0,0.6),
+    0 0 10px rgba(212,163,64,0.2);
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(1px);
+  background: var(--fusta-fosca);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+}
+
+/* ── Estils del Minimapa Lateral ───────────────────────── */
+#minimap-container {
+  background: linear-gradient(170deg, #382010 0%, #261408 100%);
+  border: 2px solid var(--vora);
+  border-radius: 4px;
+  padding: 18px;
+  box-shadow: 
+    0 0 0 1px #0a0602,
+    0 0 0 4px #1a0e05,
+    0 15px 40px rgba(0, 0, 0, 0.7);
+  animation: apareix 0.8s ease-out both 0.2s; /* Apareix una mica després que el joc */
+}
+
+#minimap-container h3 {
+  font-family: 'Pirata One', cursive;
+  color: var(--or-brillant);
+  text-align: center;
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 1.6rem;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+}
+
+#minimap {
+  display: grid;
+  grid-template-columns: repeat(5, 40px);
+  grid-template-rows: repeat(5, 40px);
+  gap: 4px;
+  background-color: rgba(0,0,0,0.3);
+  padding: 6px;
+  border-radius: 4px;
+  border: 1px solid var(--fusta-fosca);
+}
+
+.map-cell {
+  background-color: rgba(20, 10, 0, 0.5);
+  border: 1px solid var(--fusta-mitja);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 18px;
+  border-radius: 3px;
+  transition: background-color 0.3s;
+}
+
+.current-cell {
+  background-color: var(--fusta-clara);
+  border: 1px solid var(--or);
+  box-shadow: 0 0 8px rgba(212,163,64,0.4);
+}
+
+/* ── Scrollbar pirata ──────────────────────────────────── */
+::-webkit-scrollbar       { width: 8px; }
+::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+::-webkit-scrollbar-thumb {
+  background: var(--vora);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--vora-brillant); }
+
+/* ── Selecció de text ──────────────────────────────────── */
+::selection {
+  background: rgba(212,163,64,0.3);
+  color: var(--or-brillant);
+}
